@@ -1,0 +1,13 @@
+# PlatformIO
+.pio/
+.pioenvs/
+.piolibdeps/
+
+# IDE
+.vscode/
+!.vscode/extensions.json
+.clang_complete
+.gcc-flags.json
+compile_commands.json
+CMakeLists.txt
+CMakeListsPrivate.txt
