@@ -2,3 +2,4 @@
 
 void initButtonInput();
 void handleButton();
+void checkIdleSleep();

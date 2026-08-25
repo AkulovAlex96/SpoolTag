@@ -22,9 +22,11 @@ extern uint8_t selectedColor;
 extern String statusLine;
 extern String uiTypeText;
 extern String uiColorText;
+extern String uiBatteryText;
 extern String buttonDiagLine;
 extern uint16_t uiRingColor;
 extern bool uiDirty;
+extern unsigned long lastActivityMs;
 
 extern bool btnWasDown;
 extern bool consumeButtonRelease;

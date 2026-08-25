@@ -15,6 +15,7 @@ void resetCountdownUi();
 void drawCountdownBaseUi();
 void drawTagFocusProgress(float p);
 void renderUiIfNeeded();
+void updateBatteryReading();
 void drawCenteredText(const String &text, int16_t y, uint8_t size, uint16_t color);
 void drawFullyCenteredText(const String &text, uint8_t size, uint16_t color);
 void clearCenteredTextLine(const String &text, int16_t y, uint8_t size, uint8_t padX, uint8_t padY);

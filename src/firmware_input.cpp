@@ -1,5 +1,8 @@
 #include "firmware_input.h"
 
+#include "driver/gpio.h"
+#include "esp_sleep.h"
+
 #include "firmware_ui.h"
 
 static void onShortPressNoTag() {
@@ -83,4 +86,27 @@ void handleButton() {
       btnLongHandled = false;
     }
   }
+}
+
+// Нет метки рядом и кнопка отпущена дольше IDLE_SLEEP_MS — уходим в light sleep.
+// Состояние (RAM, поля выбора, RC522) сохраняется, после esp_light_sleep_start()
+// loop() продолжается с этого же места. Будим низким уровнем на BTN_PIN.
+void checkIdleSleep() {
+  const unsigned long now = millis();
+  bool buttonDown = (digitalRead(BTN_PIN) == LOW);
+
+  if (tagNearby || buttonDown) {
+    lastActivityMs = now;
+    return;
+  }
+
+  if (now - lastActivityMs < IDLE_SLEEP_MS) return;
+
+  esp_sleep_enable_gpio_wakeup();
+  gpio_wakeup_enable((gpio_num_t)BTN_PIN, GPIO_INTR_LOW_LEVEL);
+  esp_light_sleep_start();
+  gpio_wakeup_disable((gpio_num_t)BTN_PIN);
+
+  initButtonInput();
+  lastActivityMs = millis();
 }

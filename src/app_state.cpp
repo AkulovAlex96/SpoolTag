@@ -6,7 +6,7 @@
 // а RC522 — иначе SPI.begin() отцепил бы его от шины.
 Arduino_DataBus *displayBus = new Arduino_HWSPI(
     TFT_DC_PIN, TFT_CS_PIN, TFT_SCK_PIN, TFT_MOSI_PIN, RFID_MISO_PIN);
-Arduino_GFX *tft = new Arduino_GC9A01(displayBus, TFT_RST_PIN, 0, true);
+Arduino_GFX *tft = new Arduino_GC9A01(displayBus, GFX_NOT_DEFINED, 0, true);
 MFRC522 mfrc522(RFID_SS_PIN, RFID_RST_PIN);
 MFRC522::MIFARE_Key key;
 MFRC522::MIFARE_Key ekey;
@@ -23,9 +23,11 @@ uint8_t selectedColor = 0;
 String statusLine = "Ready";
 String uiTypeText = "PETG";
 String uiColorText = "Yellow";
+String uiBatteryText = "";
 String buttonDiagLine = "";
 uint16_t uiRingColor = 0xFFE0;
 bool uiDirty = true;
+unsigned long lastActivityMs = 0;
 
 bool btnWasDown = false;
 bool consumeButtonRelease = false;

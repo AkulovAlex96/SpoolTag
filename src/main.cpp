@@ -15,6 +15,8 @@ void setup() {
   initButtonInput();
   pinMode(BUZZER_PIN, OUTPUT);
 
+  analogSetPinAttenuation(BATTERY_ADC_PIN, ADC_11db);
+
   pinMode(RFID_SS_PIN, OUTPUT);
   pinMode(RFID_RST_PIN, OUTPUT);
   pinMode(TFT_CS_PIN, OUTPUT);
@@ -34,6 +36,7 @@ void setup() {
   uiTypeText = getSelectableTypeOption(selectedType).name;
   uiColorText = kColors[selectedColor].name;
   uiRingColor = kColors[selectedColor].rgb565;
+  updateBatteryReading();
 
   updateStatus("Booting...");
   renderUiIfNeeded();
@@ -43,10 +46,15 @@ void setup() {
 
   beep(TONE_BOOT);
   if (rfidOnline) updateSelectHint();
+
+  lastActivityMs = millis();
 }
 
 void loop() {
   const unsigned long now = millis();
+
+  checkIdleSleep();
+  updateBatteryReading();
 
   refreshTagPresence();
 

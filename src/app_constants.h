@@ -52,10 +52,25 @@ enum MessageTone {
 
 #define TFT_CS_PIN 5
 #define TFT_DC_PIN 4
-#define TFT_RST_PIN 1
+// RST дисплея заведён на 3V3, а не на GPIO: GC9A01 сбрасывается своей схемой
+// power-on-reset при подаче питания (см. Arduino_GC9A01(..., GFX_NOT_DEFINED, ...)
+// в app_state.cpp), отдельный аппаратный сброс не нужен. Пин GPIO1 освобождён
+// под АЦП — см. BATTERY_ADC_PIN.
 // Дисплею MISO не нужен, тактирование и данные общие с RC522
 #define TFT_SCK_PIN RFID_SCK_PIN
 #define TFT_MOSI_PIN RFID_MOSI_PIN
+
+// ---- Батарея ----
+// Делитель 100к+100к с B+ аккумулятора на GND, средняя точка на GPIO1
+// (освободился после отказа от аппаратного RST дисплея).
+#define BATTERY_ADC_PIN 1
+#define BATTERY_DIVIDER_RATIO 2.0f
+#define BATTERY_READ_INTERVAL_MS 5000
+#define UI_BATTERY_Y 26
+
+// ---- Автосон ----
+// Нет активности (кнопка, метка рядом) — уходим в light sleep, будим кнопкой.
+#define IDLE_SLEEP_MS 60000UL
 
 // По умолчанию библиотека гонит GC9A01 на 40 МГц. Это рассчитано на пайку по PCB;
 // у нас шина общая с RC522 и разведена dupont-проводами, поэтому берём с запасом.

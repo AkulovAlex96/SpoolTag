@@ -101,6 +101,7 @@ void drawUiFull() {
 
   drawUiRing(uiRingColor);
 
+  if (uiBatteryText.length() > 0) drawCenteredText(uiBatteryText, UI_BATTERY_Y, 1, COLOR_MUTED);
   drawCenteredText("GENERIC", UI_GENERIC_Y, 1, COLOR_MUTED);
   drawCenteredText(uiTypeText, UI_TYPE_Y, 3, COLOR_WHITE);
   drawCenteredText(uiColorText, UI_COLOR_Y, 2, COLOR_WHITE);
@@ -241,6 +242,7 @@ void renderUiIfNeeded() {
   static uint16_t prevRingColor = 0;
   static String prevTypeText;
   static String prevColorText;
+  static String prevBatteryText;
   static String prevStatus;
   static ActiveField prevField = FIELD_TYPE;
 
@@ -259,6 +261,7 @@ void renderUiIfNeeded() {
     prevRingColor = uiRingColor;
     prevTypeText = uiTypeText;
     prevColorText = uiColorText;
+    prevBatteryText = uiBatteryText;
     prevStatus = statusLine;
     prevField = activeField;
     uiDirty = false;
@@ -272,6 +275,7 @@ void renderUiIfNeeded() {
     prevRingColor = uiRingColor;
     prevTypeText = uiTypeText;
     prevColorText = uiColorText;
+    prevBatteryText = uiBatteryText;
     prevStatus = statusLine;
     prevField = activeField;
     uiDirty = false;
@@ -283,6 +287,7 @@ void renderUiIfNeeded() {
     prevRingColor = uiRingColor;
     prevTypeText = uiTypeText;
     prevColorText = uiColorText;
+    prevBatteryText = uiBatteryText;
     prevStatus = statusLine;
     prevField = activeField;
     prevTagFocusMode = false;
@@ -295,6 +300,7 @@ void renderUiIfNeeded() {
     prevRingColor = uiRingColor;
     prevTypeText = uiTypeText;
     prevColorText = uiColorText;
+    prevBatteryText = uiBatteryText;
     prevStatus = statusLine;
     prevField = activeField;
     prevTagFocusMode = false;
@@ -322,9 +328,15 @@ void renderUiIfNeeded() {
     }
   }
 
+  if (uiBatteryText != prevBatteryText) {
+    clearCenteredTextArea(prevBatteryText, uiBatteryText, UI_BATTERY_Y, 1, 4, 2);
+    if (uiBatteryText.length() > 0) drawCenteredText(uiBatteryText, UI_BATTERY_Y, 1, COLOR_MUTED);
+  }
+
   prevRingColor = uiRingColor;
   prevTypeText = uiTypeText;
   prevColorText = uiColorText;
+  prevBatteryText = uiBatteryText;
   prevStatus = statusLine;
   prevField = activeField;
   if (buttonDiagLine.length() > 0) drawCenteredText(buttonDiagLine, 224, 1, COLOR_MUTED);
@@ -349,5 +361,22 @@ void updateButtonDiagnostics() {
     buttonDiagLine = diag;
     markUiDirty();
     Serial.println(diag);
+  }
+}
+
+void updateBatteryReading() {
+  static unsigned long lastReadMs = 0;
+  const unsigned long now = millis();
+  if (lastReadMs != 0 && (now - lastReadMs) < BATTERY_READ_INTERVAL_MS) return;
+  lastReadMs = now;
+
+  uint32_t batteryMv = (uint32_t)(analogReadMilliVolts(BATTERY_ADC_PIN) * BATTERY_DIVIDER_RATIO);
+  char buf[8];
+  snprintf(buf, sizeof(buf), "%u.%02uV", batteryMv / 1000, (batteryMv % 1000) / 10);
+  String newText(buf);
+
+  if (newText != uiBatteryText) {
+    uiBatteryText = newText;
+    markUiDirty();
   }
 }
